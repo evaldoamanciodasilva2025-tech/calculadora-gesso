@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calculadora Profissional de Gesso</title>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
 <style>
 body {
     font-family: Arial;
@@ -13,7 +15,7 @@ body {
 }
 
 .container {
-    max-width: 900px;
+    max-width: 1000px;
     margin: auto;
 }
 
@@ -25,7 +27,7 @@ body {
     box-shadow: 0 4px 10px rgba(0,0,0,0.08);
 }
 
-h2 {
+h1, h2, h3 {
     text-align: center;
 }
 
@@ -36,13 +38,30 @@ input {
 }
 
 button {
-    padding: 10px;
+    padding: 12px;
     border: none;
     border-radius: 8px;
     cursor: pointer;
+    margin-top: 10px;
 }
 
-.btn-calc { background: #28a745; color: white; width: 100%; margin-top: 10px; }
+.btn-add {
+    background: #007bff;
+    color: white;
+    width: 100%;
+}
+
+.btn-calc {
+    background: #28a745;
+    color: white;
+    width: 100%;
+}
+
+.btn-pdf {
+    background: #dc3545;
+    color: white;
+    width: 100%;
+}
 
 .table {
     width: 100%;
@@ -58,9 +77,9 @@ button {
 
 .total-box {
     text-align: right;
-    font-size: 20px;
+    font-size: 22px;
     font-weight: bold;
-    margin-top: 10px;
+    margin-top: 15px;
 }
 </style>
 </head>
@@ -68,112 +87,217 @@ button {
 <body>
 <div class="container">
 
-<h2>Calculadora de Gesso (Profissional)</h2>
+<h1>Calculadora Profissional de Gesso</h1>
 
-<div class="card">
-    <h3>Parede SEM Reboco</h3>
-    <input type="number" id="compSem" placeholder="Comprimento">
-    <input type="number" id="altSem" placeholder="Altura">
-    <input type="number" id="valorSem" placeholder="Valor m²" value="35">
-</div>
+<div id="comodos"></div>
 
-<div class="card">
-    <h3>Parede COM Reboco</h3>
-    <input type="number" id="compCom" placeholder="Comprimento TOTAL das paredes">
-    <input type="number" id="altCom" placeholder="Altura">
-    <input type="number" id="valorCom" placeholder="Valor m²" value="25">
-</div>
-
-<div class="card">
-    <h3>Teto</h3>
-    <input type="number" id="larguraTeto" placeholder="Largura">
-    <input type="number" id="comprimentoTeto" placeholder="Comprimento">
-    <input type="number" id="valorTeto" placeholder="Valor m²" value="30">
-</div>
-
+<button class="btn-add" onclick="adicionarComodo()">+ Adicionar Cômodo</button>
 <button class="btn-calc" onclick="calcular()">Calcular</button>
+<button class="btn-pdf" onclick="gerarPDF()">Gerar PDF</button>
 
 <div class="card">
-    <table class="table">
-        <tr>
-            <th>Tipo</th>
-            <th>Área (m²)</th>
-            <th>Valor</th>
-            <th>Total</th>
-        </tr>
+<h2>Resultado Final</h2>
 
-        <tr>
-            <td>Sem Reboco</td>
-            <td id="areaSem">-</td>
-            <td id="vSem">-</td>
-            <td id="totalSem">-</td>
-        </tr>
+<table class="table">
+<thead>
+<tr>
+<th>Cômodo</th>
+<th>Tipo</th>
+<th>Área</th>
+<th>Valor m²</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody id="resultado"></tbody>
+</table>
 
-        <tr>
-            <td>Com Reboco</td>
-            <td id="areaCom">-</td>
-            <td id="vCom">-</td>
-            <td id="totalCom">-</td>
-        </tr>
-
-        <tr>
-            <td>Teto</td>
-            <td id="areaTeto">-</td>
-            <td id="vTeto">-</td>
-            <td id="totalTeto">-</td>
-        </tr>
-
-        <tr>
-            <th colspan="3">TOTAL GERAL</th>
-            <th id="totalGeral">-</th>
-        </tr>
-    </table>
+<div class="total-box">
+<p>Total Sem Reboco: R$ <span id="totalSemFinal">0</span></p>
+<p>Total Com Reboco: R$ <span id="totalComFinal">0</span></p>
+<p>Total Teto: R$ <span id="totalTetoFinal">0</span></p>
+<p>TOTAL GERAL: R$ <span id="totalGeral">0</span></p>
+</div>
 </div>
 
 </div>
 
 <script>
+let contador = 0;
+let dadosPDF = [];
+
+function adicionarComodo() {
+    contador++;
+
+    let div = document.createElement('div');
+    div.className = 'card';
+
+    div.innerHTML = `
+    <h2>Cômodo ${contador}</h2>
+
+    <input id="nome${contador}" placeholder="Nome do cômodo">
+
+    <h3>Parede SEM Reboco</h3>
+    <input type="number" id="compSem${contador}" placeholder="Comprimento">
+    <input type="number" id="altSem${contador}" placeholder="Altura">
+    <input type="number" id="valorSem${contador}" placeholder="Valor m²" value="35">
+
+    <h3>Parede COM Reboco</h3>
+    <input type="number" id="compCom${contador}" placeholder="Comprimento total">
+    <input type="number" id="altCom${contador}" placeholder="Altura">
+    <input type="number" id="valorCom${contador}" placeholder="Valor m²" value="25">
+
+    <h3>Teto</h3>
+    <input type="number" id="larguraTeto${contador}" placeholder="Largura">
+    <input type="number" id="comprimentoTeto${contador}" placeholder="Comprimento">
+    <input type="number" id="valorTeto${contador}" placeholder="Valor m²" value="30">
+    `;
+
+    document.getElementById('comodos').appendChild(div);
+}
+
 function calcular() {
-    // sem reboco
-    let compSem = parseFloat(document.getElementById('compSem').value) || 0;
-    let altSem = parseFloat(document.getElementById('altSem').value) || 0;
-    let valorSem = parseFloat(document.getElementById('valorSem').value) || 0;
+    let resultado = document.getElementById('resultado');
+    resultado.innerHTML = '';
 
-    let areaSem = compSem * altSem;
-    let totalSem = areaSem * valorSem;
+    dadosPDF = [];
 
-    // com reboco
-    let compCom = parseFloat(document.getElementById('compCom').value) || 0;
-    let altCom = parseFloat(document.getElementById('altCom').value) || 0;
-    let valorCom = parseFloat(document.getElementById('valorCom').value) || 0;
+    let totalSemFinal = 0;
+    let totalComFinal = 0;
+    let totalTetoFinal = 0;
 
-    let areaCom = compCom * altCom;
-    let totalCom = areaCom * valorCom;
+    for(let i = 1; i <= contador; i++) {
 
-    // teto
-    let larguraTeto = parseFloat(document.getElementById('larguraTeto').value) || 0;
-    let comprimentoTeto = parseFloat(document.getElementById('comprimentoTeto').value) || 0;
-    let valorTeto = parseFloat(document.getElementById('valorTeto').value) || 0;
+        let nome = document.getElementById(`nome${i}`).value || `Cômodo ${i}`;
 
-    let areaTeto = larguraTeto * comprimentoTeto;
-    let totalTeto = areaTeto * valorTeto;
+        let compSem = parseFloat(document.getElementById(`compSem${i}`).value) || 0;
+        let altSem = parseFloat(document.getElementById(`altSem${i}`).value) || 0;
+        let valorSem = parseFloat(document.getElementById(`valorSem${i}`).value) || 0;
 
-    let totalGeral = totalSem + totalCom + totalTeto;
+        let compCom = parseFloat(document.getElementById(`compCom${i}`).value) || 0;
+        let altCom = parseFloat(document.getElementById(`altCom${i}`).value) || 0;
+        let valorCom = parseFloat(document.getElementById(`valorCom${i}`).value) || 0;
 
-    document.getElementById('areaSem').innerText = areaSem.toFixed(2);
-    document.getElementById('vSem').innerText = valorSem;
-    document.getElementById('totalSem').innerText = totalSem.toFixed(2);
+        let larguraTeto = parseFloat(document.getElementById(`larguraTeto${i}`).value) || 0;
+        let comprimentoTeto = parseFloat(document.getElementById(`comprimentoTeto${i}`).value) || 0;
+        let valorTeto = parseFloat(document.getElementById(`valorTeto${i}`).value) || 0;
 
-    document.getElementById('areaCom').innerText = areaCom.toFixed(2);
-    document.getElementById('vCom').innerText = valorCom;
-    document.getElementById('totalCom').innerText = totalCom.toFixed(2);
+        let areaSem = compSem * altSem;
+        let totalSem = areaSem * valorSem;
 
-    document.getElementById('areaTeto').innerText = areaTeto.toFixed(2);
-    document.getElementById('vTeto').innerText = valorTeto;
-    document.getElementById('totalTeto').innerText = totalTeto.toFixed(2);
+        let areaCom = compCom * altCom;
+        let totalCom = areaCom * valorCom;
 
+        let areaTeto = larguraTeto * comprimentoTeto;
+        let totalTeto = areaTeto * valorTeto;
+
+        totalSemFinal += totalSem;
+        totalComFinal += totalCom;
+        totalTetoFinal += totalTeto;
+
+        resultado.innerHTML += `
+        <tr>
+            <td>${nome}</td>
+            <td>Sem Reboco</td>
+            <td>${areaSem.toFixed(2)}</td>
+            <td>${valorSem}</td>
+            <td>${totalSem.toFixed(2)}</td>
+        </tr>
+
+        <tr>
+            <td>${nome}</td>
+            <td>Com Reboco</td>
+            <td>${areaCom.toFixed(2)}</td>
+            <td>${valorCom}</td>
+            <td>${totalCom.toFixed(2)}</td>
+        </tr>
+
+        <tr>
+            <td>${nome}</td>
+            <td>Teto</td>
+            <td>${areaTeto.toFixed(2)}</td>
+            <td>${valorTeto}</td>
+            <td>${totalTeto.toFixed(2)}</td>
+        </tr>
+        `;
+
+        dadosPDF.push({
+            nome,
+            areaSem,
+            totalSem,
+            areaCom,
+            totalCom,
+            areaTeto,
+            totalTeto
+        });
+    }
+
+    let totalGeral = totalSemFinal + totalComFinal + totalTetoFinal;
+
+    document.getElementById('totalSemFinal').innerText = totalSemFinal.toFixed(2);
+    document.getElementById('totalComFinal').innerText = totalComFinal.toFixed(2);
+    document.getElementById('totalTetoFinal').innerText = totalTetoFinal.toFixed(2);
     document.getElementById('totalGeral').innerText = totalGeral.toFixed(2);
 }
+
+function gerarPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    let y = 20;
+
+    doc.setFontSize(18);
+    doc.text('Orçamento de Gesso', 20, y);
+
+    y += 15;
+
+    dadosPDF.forEach((item) => {
+
+        doc.setFontSize(14);
+        doc.text(`Cômodo: ${item.nome}`, 20, y);
+        y += 8;
+
+        doc.setFontSize(11);
+        doc.text(`Sem Reboco: Área ${item.areaSem.toFixed(2)} m² | Total R$ ${item.totalSem.toFixed(2)}`, 20, y);
+        y += 7;
+
+        doc.text(`Com Reboco: Área ${item.areaCom.toFixed(2)} m² | Total R$ ${item.totalCom.toFixed(2)}`, 20, y);
+        y += 7;
+
+        doc.text(`Teto: Área ${item.areaTeto.toFixed(2)} m² | Total R$ ${item.totalTeto.toFixed(2)}`, 20, y);
+        y += 12;
+
+        if(y > 260) {
+            doc.addPage();
+            y = 20;
+        }
+    });
+
+    const totalSem = document.getElementById('totalSemFinal').innerText;
+    const totalCom = document.getElementById('totalComFinal').innerText;
+    const totalTeto = document.getElementById('totalTetoFinal').innerText;
+    const totalGeral = document.getElementById('totalGeral').innerText;
+
+    doc.setFontSize(16);
+    doc.text('Totais Gerais', 20, y);
+
+    y += 10;
+
+    doc.setFontSize(12);
+    doc.text(`Total Sem Reboco: R$ ${totalSem}`, 20, y);
+    y += 7;
+
+    doc.text(`Total Com Reboco: R$ ${totalCom}`, 20, y);
+    y += 7;
+
+    doc.text(`Total Teto: R$ ${totalTeto}`, 20, y);
+    y += 7;
+
+    doc.text(`TOTAL GERAL: R$ ${totalGeral}`, 20, y);
+
+    doc.save('orcamento-gesso.pdf');
+}
+
+adicionarComodo();
 </script>
 
 </body>
