@@ -87,7 +87,14 @@ button {
 <body>
 <div class="container">
 
-<h1>Calculadora Profissional de Gesso</h1>
+<h1>CLK Gesso - Orçamento Profissional</h1>
+
+<div class="card">
+    <h3>Dados do Cliente</h3>
+    <input id="nomeCliente" placeholder="Nome do Cliente">
+    <input id="telefoneCliente" placeholder="Telefone do Cliente">
+    <input id="cidadeCliente" placeholder="Cidade">
+</div>
 
 <div id="comodos"></div>
 
@@ -245,8 +252,27 @@ function gerarPDF() {
 
     let y = 20;
 
-    doc.setFontSize(18);
-    doc.text('Orçamento de Gesso', 20, y);
+    doc.setFontSize(20);
+    doc.text('CLK Gesso - Orçamento Profissional', 20, y);
+
+    y += 12;
+
+    const nomeCliente = document.getElementById('nomeCliente').value || '-';
+    const telefoneCliente = document.getElementById('telefoneCliente').value || '-';
+    const cidadeCliente = document.getElementById('cidadeCliente').value || '-';
+
+    doc.setFontSize(12);
+    doc.text(`Cliente: ${nomeCliente}`, 20, y);
+    y += 7;
+
+    doc.text(`Telefone: ${telefoneCliente}`, 20, y);
+    y += 7;
+
+    doc.text(`Cidade: ${cidadeCliente}`, 20, y);
+    y += 10;
+
+    const dataAtual = new Date().toLocaleDateString('pt-BR');
+    doc.text(`Data: ${dataAtual}`, 20, y);
 
     y += 15;
 
@@ -293,6 +319,11 @@ function gerarPDF() {
     y += 7;
 
     doc.text(`TOTAL GERAL: R$ ${totalGeral}`, 20, y);
+
+    y += 15;
+
+    doc.setFontSize(10);
+    doc.text('CLK Gesso - Qualidade e Profissionalismo', 20, y);
 
     doc.save('orcamento-gesso.pdf');
 }
