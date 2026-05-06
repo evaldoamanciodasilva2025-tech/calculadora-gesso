@@ -42,7 +42,6 @@ button {
     cursor: pointer;
 }
 
-.btn-add { background: #007bff; color: white; width: 100%; }
 .btn-calc { background: #28a745; color: white; width: 100%; margin-top: 10px; }
 
 .table {
@@ -69,105 +68,112 @@ button {
 <body>
 <div class="container">
 
-<h2>Calculadora Profissional de Gesso</h2>
+<h2>Calculadora de Gesso (Profissional)</h2>
 
-<div id="rooms"></div>
+<div class="card">
+    <h3>Parede SEM Reboco</h3>
+    <input type="number" id="compSem" placeholder="Comprimento">
+    <input type="number" id="altSem" placeholder="Altura">
+    <input type="number" id="valorSem" placeholder="Valor m²" value="35">
+</div>
 
-<button class="btn-add" onclick="addRoom()">+ Adicionar Cômodo</button>
-<button class="btn-calc" onclick="calcular()">Calcular Orçamento</button>
+<div class="card">
+    <h3>Parede COM Reboco</h3>
+    <input type="number" id="compCom" placeholder="Comprimento TOTAL das paredes">
+    <input type="number" id="altCom" placeholder="Altura">
+    <input type="number" id="valorCom" placeholder="Valor m²" value="25">
+</div>
+
+<div class="card">
+    <h3>Teto</h3>
+    <input type="number" id="larguraTeto" placeholder="Largura">
+    <input type="number" id="comprimentoTeto" placeholder="Comprimento">
+    <input type="number" id="valorTeto" placeholder="Valor m²" value="30">
+</div>
+
+<button class="btn-calc" onclick="calcular()">Calcular</button>
 
 <div class="card">
     <table class="table">
-        <thead>
-            <tr>
-                <th>Cômodo</th>
-                <th>Área (m²)</th>
-                <th>Tipo</th>
-                <th>Valor</th>
-                <th>Total</th>
-            </tr>
-        </thead>
-        <tbody id="resultado"></tbody>
-    </table>
+        <tr>
+            <th>Tipo</th>
+            <th>Área (m²)</th>
+            <th>Valor</th>
+            <th>Total</th>
+        </tr>
 
-    <div class="total-box">
-        Total Geral: R$ <span id="totalGeral">0</span>
-    </div>
+        <tr>
+            <td>Sem Reboco</td>
+            <td id="areaSem">-</td>
+            <td id="vSem">-</td>
+            <td id="totalSem">-</td>
+        </tr>
+
+        <tr>
+            <td>Com Reboco</td>
+            <td id="areaCom">-</td>
+            <td id="vCom">-</td>
+            <td id="totalCom">-</td>
+        </tr>
+
+        <tr>
+            <td>Teto</td>
+            <td id="areaTeto">-</td>
+            <td id="vTeto">-</td>
+            <td id="totalTeto">-</td>
+        </tr>
+
+        <tr>
+            <th colspan="3">TOTAL GERAL</th>
+            <th id="totalGeral">-</th>
+        </tr>
+    </table>
 </div>
 
 </div>
 
 <script>
-let contador = 0;
-
-function addRoom() {
-    contador++;
-
-    let div = document.createElement('div');
-    div.className = 'card';
-
-    div.innerHTML = `
-        <h3>Cômodo ${contador}</h3>
-
-        <input placeholder="Nome (Ex: Quarto Direita)" id="nome${contador}">
-        <input type="number" placeholder="Largura" id="largura${contador}">
-        <input type="number" placeholder="Comprimento" id="comprimento${contador}">
-        <input type="number" placeholder="Altura" id="altura${contador}">
-
-        <input type="number" placeholder="Valor Reboco" id="reboco${contador}" value="25">
-        <input type="number" placeholder="Valor Tijolo" id="tijolo${contador}" value="35">
-    `;
-
-    document.getElementById('rooms').appendChild(div);
-}
-
 function calcular() {
-    let resultado = document.getElementById('resultado');
-    resultado.innerHTML = '';
+    // sem reboco
+    let compSem = parseFloat(document.getElementById('compSem').value) || 0;
+    let altSem = parseFloat(document.getElementById('altSem').value) || 0;
+    let valorSem = parseFloat(document.getElementById('valorSem').value) || 0;
 
-    let totalGeral = 0;
+    let areaSem = compSem * altSem;
+    let totalSem = areaSem * valorSem;
 
-    for (let i = 1; i <= contador; i++) {
-        let nome = document.getElementById(`nome${i}`).value || `Cômodo ${i}`;
-        let largura = parseFloat(document.getElementById(`largura${i}`).value);
-        let comprimento = parseFloat(document.getElementById(`comprimento${i}`).value);
-        let altura = parseFloat(document.getElementById(`altura${i}`).value);
+    // com reboco
+    let compCom = parseFloat(document.getElementById('compCom').value) || 0;
+    let altCom = parseFloat(document.getElementById('altCom').value) || 0;
+    let valorCom = parseFloat(document.getElementById('valorCom').value) || 0;
 
-        let reboco = parseFloat(document.getElementById(`reboco${i}`).value);
-        let tijolo = parseFloat(document.getElementById(`tijolo${i}`).value);
+    let areaCom = compCom * altCom;
+    let totalCom = areaCom * valorCom;
 
-        if (!largura || !comprimento || !altura) continue;
+    // teto
+    let larguraTeto = parseFloat(document.getElementById('larguraTeto').value) || 0;
+    let comprimentoTeto = parseFloat(document.getElementById('comprimentoTeto').value) || 0;
+    let valorTeto = parseFloat(document.getElementById('valorTeto').value) || 0;
 
-        let area = (largura + comprimento) * altura;
+    let areaTeto = larguraTeto * comprimentoTeto;
+    let totalTeto = areaTeto * valorTeto;
 
-        let totalReboco = area * reboco;
-        let totalTijolo = area * tijolo;
+    let totalGeral = totalSem + totalCom + totalTeto;
 
-        totalGeral += totalReboco + totalTijolo;
+    document.getElementById('areaSem').innerText = areaSem.toFixed(2);
+    document.getElementById('vSem').innerText = valorSem;
+    document.getElementById('totalSem').innerText = totalSem.toFixed(2);
 
-        resultado.innerHTML += `
-            <tr>
-                <td>${nome}</td>
-                <td>${area.toFixed(2)}</td>
-                <td>Reboco</td>
-                <td>${reboco}</td>
-                <td>${totalReboco.toFixed(2)}</td>
-            </tr>
-            <tr>
-                <td>${nome}</td>
-                <td>${area.toFixed(2)}</td>
-                <td>Tijolo</td>
-                <td>${tijolo}</td>
-                <td>${totalTijolo.toFixed(2)}</td>
-            </tr>
-        `;
-    }
+    document.getElementById('areaCom').innerText = areaCom.toFixed(2);
+    document.getElementById('vCom').innerText = valorCom;
+    document.getElementById('totalCom').innerText = totalCom.toFixed(2);
+
+    document.getElementById('areaTeto').innerText = areaTeto.toFixed(2);
+    document.getElementById('vTeto').innerText = valorTeto;
+    document.getElementById('totalTeto').innerText = totalTeto.toFixed(2);
 
     document.getElementById('totalGeral').innerText = totalGeral.toFixed(2);
 }
-
-// iniciar com 1 cômodo
-addRoom();
 </script>
 
 </body>
