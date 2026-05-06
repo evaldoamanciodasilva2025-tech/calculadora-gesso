@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Profissional de Gesso</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #eef2f7;
+    padding: 10px;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+.card {
+    background: white;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+h2 {
+    text-align: center;
+}
+
+input {
+    width: 100%;
+    padding: 8px;
+    margin: 5px 0;
+}
+
+button {
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.btn-add { background: #007bff; color: white; width: 100%; }
+.btn-calc { background: #28a745; color: white; width: 100%; margin-top: 10px; }
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.table th, .table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: center;
+}
+
+.total-box {
+    text-align: right;
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>Calculadora Profissional de Gesso</h2>
+
+<div id="rooms"></div>
+
+<button class="btn-add" onclick="addRoom()">+ Adicionar Cômodo</button>
+<button class="btn-calc" onclick="calcular()">Calcular Orçamento</button>
+
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Cômodo</th>
+                <th>Área (m²)</th>
+                <th>Tipo</th>
+                <th>Valor</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody id="resultado"></tbody>
+    </table>
+
+    <div class="total-box">
+        Total Geral: R$ <span id="totalGeral">0</span>
+    </div>
+</div>
+
+</div>
+
+<script>
+let contador = 0;
+
+function addRoom() {
+    contador++;
+
+    let div = document.createElement('div');
+    div.className = 'card';
+
+    div.innerHTML = `
+        <h3>Cômodo ${contador}</h3>
+
+        <input placeholder="Nome (Ex: Quarto Direita)" id="nome${contador}">
+        <input type="number" placeholder="Largura" id="largura${contador}">
+        <input type="number" placeholder="Comprimento" id="comprimento${contador}">
+        <input type="number" placeholder="Altura" id="altura${contador}">
+
+        <input type="number" placeholder="Valor Reboco" id="reboco${contador}" value="25">
+        <input type="number" placeholder="Valor Tijolo" id="tijolo${contador}" value="35">
+    `;
+
+    document.getElementById('rooms').appendChild(div);
+}
+
+function calcular() {
+    let resultado = document.getElementById('resultado');
+    resultado.innerHTML = '';
+
+    let totalGeral = 0;
+
+    for (let i = 1; i <= contador; i++) {
+        let nome = document.getElementById(`nome${i}`).value || `Cômodo ${i}`;
+        let largura = parseFloat(document.getElementById(`largura${i}`).value);
+        let comprimento = parseFloat(document.getElementById(`comprimento${i}`).value);
+        let altura = parseFloat(document.getElementById(`altura${i}`).value);
+
+        let reboco = parseFloat(document.getElementById(`reboco${i}`).value);
+        let tijolo = parseFloat(document.getElementById(`tijolo${i}`).value);
+
+        if (!largura || !comprimento || !altura) continue;
+
+        let area = (largura + comprimento) * altura;
+
+        let totalReboco = area * reboco;
+        let totalTijolo = area * tijolo;
+
+        totalGeral += totalReboco + totalTijolo;
+
+        resultado.innerHTML += `
+            <tr>
+                <td>${nome}</td>
+                <td>${area.toFixed(2)}</td>
+                <td>Reboco</td>
+                <td>${reboco}</td>
+                <td>${totalReboco.toFixed(2)}</td>
+            </tr>
+            <tr>
+                <td>${nome}</td>
+                <td>${area.toFixed(2)}</td>
+                <td>Tijolo</td>
+                <td>${tijolo}</td>
+                <td>${totalTijolo.toFixed(2)}</td>
+            </tr>
+        `;
+    }
+
+    document.getElementById('totalGeral').innerText = totalGeral.toFixed(2);
+}
+
+// iniciar com 1 cômodo
+addRoom();
+</script>
+
+</body>
+</html>
